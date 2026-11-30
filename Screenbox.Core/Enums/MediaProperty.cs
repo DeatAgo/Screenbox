@@ -4,6 +4,7 @@ public enum MediaProperty
 {
     // General
     CompleteName,
+    GeneralFormat,
     Size,
     Length,
     OverallBitRate,
@@ -14,18 +15,25 @@ public enum MediaProperty
     Description,
     RecordedDate,
     Comment,
+    Lyrics,
+    Publisher,
+    Copyright,
+    Rating,
 
     // Video
     Format,
     Width,
     Height,
     DisplayAspectRatio,
+    VideoColorSpace,
+    VideoBitDepth,
 
     // Audio
     AudioFormat,
     AudioBitRate,
     AudioSamplingRate,
     AudioBitDepth,
+    AudioChannels,
 
     // Existing / Legacy properties preserved
     Subtitle,

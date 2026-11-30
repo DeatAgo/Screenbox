@@ -1,12 +1,8 @@
 extern alias MediaInfoLib;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,7 +13,6 @@ using Screenbox.Core.MediaSources;
 using Screenbox.Core.Models;
 using Screenbox.Core.Playback;
 using Screenbox.Core.Services;
-using Windows.ApplicationModel;
 using Windows.Storage;
 
 namespace Screenbox.Core.ViewModels;
@@ -80,11 +75,6 @@ public sealed partial class PropertyViewModel : ObservableObject
         _bufferManager = bufferManager;
     }
 
-    /// <summary>
-    /// Loads media metadata on demand for the specified <paramref name="media"/> item
-    /// and refreshes the property collections.
-    /// </summary>
-    /// <param name="media">The media view model whose properties are being inspected.</param>
     public async Task LoadPropertiesAsync(MediaViewModel media)
     {
         UpdateProperties(media);
@@ -98,7 +88,6 @@ public sealed partial class PropertyViewModel : ObservableObject
             return;
         }
 
-        // Discard stale cache as soon as a different media item is inspected
         _lastInspectedCache = null;
 
         IsLoading = true;
@@ -157,9 +146,6 @@ public sealed partial class PropertyViewModel : ObservableObject
         }
     }
 
-    /// <summary>
-    /// Populates the property collections with metadata keys and values from the given <paramref name="media"/> item.
-    /// </summary>
     public void UpdateProperties(MediaViewModel media)
     {
         List<MediaMetadata> mediaEntries = new();
@@ -259,45 +245,44 @@ public sealed partial class PropertyViewModel : ObservableObject
             _filesService.OpenFileLocationAsync(_mediaUri.OriginalString);
     }
 
-    // https://stackoverflow.com/a/11124118
     private static string BytesToHumanReadable(long byteCount)
     {
         long absCount = byteCount < 0 ? -byteCount : byteCount;
         string suffix;
         double readable;
-        if (absCount >= 0x1000000000000000) // Exabyte
+        if (absCount >= 0x1000000000000000)
         {
             suffix = "EB";
             readable = byteCount >> 50;
         }
-        else if (absCount >= 0x4000000000000) // Petabyte
+        else if (absCount >= 0x4000000000000)
         {
             suffix = "PB";
             readable = byteCount >> 40;
         }
-        else if (absCount >= 0x10000000000) // Terabyte
+        else if (absCount >= 0x10000000000)
         {
             suffix = "TB";
             readable = byteCount >> 30;
         }
-        else if (absCount >= 0x40000000) // Gigabyte
+        else if (absCount >= 0x40000000)
         {
             suffix = "GB";
             readable = byteCount >> 20;
         }
-        else if (absCount >= 0x100000) // Megabyte
+        else if (absCount >= 0x100000)
         {
             suffix = "MB";
             readable = byteCount >> 10;
         }
-        else if (absCount >= 0x400) // Kilobyte
+        else if (absCount >= 0x400)
         {
             suffix = "KB";
             readable = byteCount;
         }
         else
         {
-            return byteCount.ToString("0 B"); // Byte
+            return byteCount.ToString("0 B");
         }
 
         readable = readable / 1024;
@@ -318,83 +303,45 @@ public sealed partial class PropertyViewModel : ObservableObject
 
         using (mi)
         {
-            bool opened = false;
-            bool isPartialCopy = false;
-            StorageFile? tempFile = null;
-
             try
             {
-                // 1. Fast path: direct path access (works if broadFileSystemAccess is enabled)
+                bool opened = false;
                 string? resolvedPath = !string.IsNullOrEmpty(filePath) ? filePath : storageFile?.Path;
+
+                // 1. Fast path: direct path access
                 if (!string.IsNullOrEmpty(resolvedPath))
                 {
                     opened = mi.Open(resolvedPath) != 0;
                 }
 
-                // 2. Sandbox fallback: full copy for files <= 500 MB (when C: has room), or 32 MB header-only chunk for huge files
+                // 2. UWP Sandbox streaming path: MediaInfo reads headers/footer directly via Open_Buffer_Init (0 temp files)
                 if (!opened && storageFile != null)
                 {
-                    var basicProps = await storageFile.GetBasicPropertiesAsync();
-                    const ulong maxFullCopyBytes = 500UL * 1024 * 1024; // 500 MB
-                    const int partialChunkBytes = 32 * 1024 * 1024;     // 32 MB header chunk
-
-                    var tempProps = await ApplicationData.Current.TemporaryFolder.GetBasicPropertiesAsync();
-                    var retrieved = await tempProps.RetrievePropertiesAsync(new[] { "System.FreeSpace" });
-                    ulong freeSpace = retrieved.TryGetValue("System.FreeSpace", out object? val) && val is ulong space ? space : 0;
-
-                    if (basicProps.Size <= maxFullCopyBytes && freeSpace > basicProps.Size * 2)
-                    {
-                        tempFile = await storageFile.CopyAsync(
-                            ApplicationData.Current.TemporaryFolder,
-                            $"{Guid.NewGuid()}{storageFile.FileType}",
-                            NameCollisionOption.ReplaceExisting);
-                        opened = mi.Open(tempFile.Path) != 0;
-                    }
-                    else if (freeSpace > (ulong)partialChunkBytes * 2)
-                    {
-                        tempFile = await ApplicationData.Current.TemporaryFolder.CreateFileAsync(
-                            $"{Guid.NewGuid()}{storageFile.FileType}",
-                            CreationCollisionOption.ReplaceExisting);
-
-                        using (Stream src = await storageFile.OpenStreamForReadAsync())
-                        using (Stream dst = await tempFile.OpenStreamForWriteAsync())
-                        {
-                            byte[] buffer = new byte[81920];
-                            int totalRead = 0;
-                            while (totalRead < partialChunkBytes)
-                            {
-                                int toRead = Math.Min(buffer.Length, partialChunkBytes - totalRead);
-                                int bytesRead = await src.ReadAsync(buffer, 0, toRead);
-                                if (bytesRead == 0) break;
-                                await dst.WriteAsync(buffer, 0, bytesRead);
-                                totalRead += bytesRead;
-                            }
-                        }
-
-                        isPartialCopy = true;
-                        opened = mi.Open(tempFile.Path) != 0;
-                    }
+                    opened = await NativeMediaFoundation.OpenMediaInfoFromStorageFileAsync(mi, storageFile);
                 }
 
                 if (!opened) return;
 
-                // Start fresh so WinRT fallback fields are not mixed with MediaInfo output
                 List<MediaMetadata> mediaEntries = new();
                 List<MediaMetadata> videoEntries = new();
                 List<MediaMetadata> audioEntries = new();
 
                 // --- GENERAL TAGS -> MediaProperties ---
                 AddOrReplace(mediaEntries, MediaProperty.CompleteName, resolvedPath);
-                if (!isPartialCopy)
-                {
-                    AddOrReplace(mediaEntries, MediaProperty.Size, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "FileSize/String"));
-                    AddOrReplace(mediaEntries, MediaProperty.Length, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Duration/String3"));
-                    AddOrReplace(mediaEntries, MediaProperty.OverallBitRate, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "OverallBitRate/String"));
-                }
+                AddOrReplace(mediaEntries, MediaProperty.GeneralFormat, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Format"));
+                AddOrReplace(mediaEntries, MediaProperty.Size, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "FileSize/String"));
+                AddOrReplace(mediaEntries, MediaProperty.Length, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Duration/String3"));
+                AddOrReplace(mediaEntries, MediaProperty.OverallBitRate, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "OverallBitRate/String"));
                 AddOrReplace(mediaEntries, MediaProperty.FrameRate, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "FrameRate/String"));
                 AddOrReplace(mediaEntries, MediaProperty.Title, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Title"));
+                AddOrReplace(mediaEntries, MediaProperty.Album, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Album"));
+                AddOrReplace(mediaEntries, MediaProperty.AlbumArtist, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Album/Performer"));
                 AddOrReplace(mediaEntries, MediaProperty.Performer, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Performer"));
+                AddOrReplace(mediaEntries, MediaProperty.Composers, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Composer"));
                 AddOrReplace(mediaEntries, MediaProperty.Genre, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Genre"));
+                AddOrReplace(mediaEntries, MediaProperty.Publisher, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Publisher"));
+                AddOrReplace(mediaEntries, MediaProperty.Copyright, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Copyright"));
+                AddOrReplace(mediaEntries, MediaProperty.Rating, mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Rating"));
 
                 string description = FirstNonEmpty(
                     mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Description"),
@@ -418,6 +365,13 @@ public sealed partial class PropertyViewModel : ObservableObject
                 }
                 AddOrReplace(mediaEntries, MediaProperty.Comment, comment);
 
+                string lyrics = mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Lyrics");
+                if (!string.IsNullOrEmpty(lyrics))
+                {
+                    lyrics = lyrics.Replace(" / ", Environment.NewLine);
+                }
+                AddOrReplace(mediaEntries, MediaProperty.Lyrics, lyrics);
+
                 // --- VIDEO TAGS -> VideoProperties ---
                 if (mi.CountGet(MediaInfoLib::MediaInfo.StreamKind.Video) > 0)
                 {
@@ -425,6 +379,8 @@ public sealed partial class PropertyViewModel : ObservableObject
                     AddOrReplace(videoEntries, MediaProperty.Width, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Video, 0, "Width/String"));
                     AddOrReplace(videoEntries, MediaProperty.Height, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Video, 0, "Height/String"));
                     AddOrReplace(videoEntries, MediaProperty.DisplayAspectRatio, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Video, 0, "DisplayAspectRatio/String"));
+                    AddOrReplace(videoEntries, MediaProperty.VideoColorSpace, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Video, 0, "ColorSpace"));
+                    AddOrReplace(videoEntries, MediaProperty.VideoBitDepth, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Video, 0, "BitDepth/String"));
                 }
 
                 // --- AUDIO TAGS -> AudioProperties ---
@@ -437,17 +393,32 @@ public sealed partial class PropertyViewModel : ObservableObject
                         mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "BitRate_Nominal/String"),
                         mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "BitRate_Maximum/String"));
 
-                    // Only run FFmpeg full-file packet scan if we have the complete file (not a 32 MB partial chunk)
-                    if (string.IsNullOrEmpty(audioBitrate) && !isPartialCopy)
+                    if (string.IsNullOrEmpty(audioBitrate))
                     {
-                        string targetPath = tempFile?.Path ?? resolvedPath ?? string.Empty;
-                        if (!string.IsNullOrEmpty(targetPath))
+                        if (double.TryParse(mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "StreamSize"), NumberStyles.Float, CultureInfo.InvariantCulture, out double streamBytes) &&
+                            double.TryParse(mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "Duration"), NumberStyles.Float, CultureInfo.InvariantCulture, out double durationMs) &&
+                            streamBytes > 0 && durationMs > 0)
                         {
-                            audioBitrate = await CalculateAudioBitrateWithFfmpegAsync(targetPath);
+                            double kbps = (streamBytes * 8.0) / durationMs;
+                            audioBitrate = $"{Math.Round(kbps)} kbps";
                         }
                     }
 
+                    if (string.IsNullOrEmpty(audioBitrate))
+                    {
+                        double.TryParse(
+                            FirstNonEmpty(
+                                mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "Duration"),
+                                mi.Get(MediaInfoLib::MediaInfo.StreamKind.General, 0, "Duration")),
+                            NumberStyles.Float,
+                            CultureInfo.InvariantCulture,
+                            out double durationMs);
+
+                        audioBitrate = await NativeMediaFoundation.MeasureAudioBitrateAsync(storageFile, resolvedPath, durationMs);
+                    }
+
                     AddOrReplace(audioEntries, MediaProperty.AudioBitRate, audioBitrate);
+                    AddOrReplace(audioEntries, MediaProperty.AudioChannels, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "Channel(s)/String"));
                     AddOrReplace(audioEntries, MediaProperty.AudioSamplingRate, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "SamplingRate/String"));
                     AddOrReplace(audioEntries, MediaProperty.AudioBitDepth, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "BitDepth/String"));
                 }
@@ -458,23 +429,10 @@ public sealed partial class PropertyViewModel : ObservableObject
             }
             catch (Exception)
             {
-                // Transient WinRT StorageFile contention (e.g., 0x8000000E E_ILLEGAL_METHOD_CALL)
-                // or file-access failure: keep the already-populated WinRT/LibVLC fallback properties.
             }
             finally
             {
                 mi.Close();
-                if (tempFile != null)
-                {
-                    try
-                    {
-                        await tempFile.DeleteAsync();
-                    }
-                    catch
-                    {
-                        // Ignore cleanup errors on temporary copy
-                    }
-                }
             }
         }
     }
@@ -496,84 +454,5 @@ public sealed partial class PropertyViewModel : ObservableObject
             list.RemoveAll(x => x.Key == key);
             list.Add(new MediaMetadata(key, value.Trim()));
         }
-    }
-
-    private static async Task<string> CalculateAudioBitrateWithFfmpegAsync(string inputPath)
-    {
-        try
-        {
-            string ffmpegPath = Path.Combine(Package.Current.InstalledLocation.Path, "ffmpeg.exe");
-            if (!File.Exists(ffmpegPath))
-            {
-                return string.Empty;
-            }
-
-            var psi = new ProcessStartInfo
-            {
-                FileName = ffmpegPath,
-                Arguments = $"-hide_banner -v info -i \"{inputPath}\" -vn -c:a copy -f null -",
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using var process = Process.Start(psi);
-            if (process == null) return string.Empty;
-
-            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            using var registration = cts.Token.Register(() =>
-            {
-                try
-                {
-                    if (!process.HasExited)
-                    {
-                        process.Kill();
-                    }
-                }
-                catch
-                {
-                    // Ignore kill race if process exited concurrently
-                }
-            });
-
-            string stderr = await process.StandardError.ReadToEndAsync();
-            await process.WaitForExitAsync(cts.Token);
-
-            if (cts.IsCancellationRequested)
-            {
-                return string.Empty;
-            }
-
-            double totalSeconds = 0;
-            var durMatch = Regex.Match(stderr, @"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)");
-            if (durMatch.Success &&
-                long.TryParse(durMatch.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out long hours) &&
-                long.TryParse(durMatch.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out long minutes) &&
-                double.TryParse(durMatch.Groups[3].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds))
-            {
-                totalSeconds = (hours * 3600d) + (minutes * 60d) + seconds;
-            }
-
-            var audioSizeMatch = Regex.Match(
-                stderr,
-                @"audio:\s*(\d+(?:\.\d+)?)\s*(kB|KiB)",
-                RegexOptions.IgnoreCase);
-
-            if (audioSizeMatch.Success &&
-                totalSeconds > 0 &&
-                double.TryParse(audioSizeMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double audioSize))
-            {
-                string unit = audioSizeMatch.Groups[2].Value;
-                double factor = unit.Equals("KiB", StringComparison.OrdinalIgnoreCase) ? 8.192 : 8.0;
-                double kbps = (audioSize * factor) / totalSeconds;
-                return $"{Math.Round(kbps)} kbps";
-            }
-        }
-        catch
-        {
-            // Ignore FFmpeg failures/timeouts and omit bitrate if unavailable
-        }
-
-        return string.Empty;
     }
 }

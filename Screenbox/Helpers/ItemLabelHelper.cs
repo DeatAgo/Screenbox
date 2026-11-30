@@ -134,27 +134,34 @@ public static class ItemLabelHelper
     {
         return property switch
         {
-
             // General / MediaInfo tags
             MediaProperty.CompleteName => "Filename",
+            MediaProperty.GeneralFormat => "Format",
             MediaProperty.OverallBitRate => "Overall bitrate",
             MediaProperty.FrameRate => "Framerate",
             MediaProperty.Performer => "Creator",
             MediaProperty.Description => "Description",
             MediaProperty.RecordedDate => "Recorded date",
             MediaProperty.Comment => "Comments",
+            MediaProperty.Lyrics => "Lyrics",
+            MediaProperty.Publisher => "Publisher",
+            MediaProperty.Copyright => "Copyright",
+            MediaProperty.Rating => "Rating",
 
             // Video tags
             MediaProperty.Format => "Video format",
             MediaProperty.Width => "Width",
             MediaProperty.Height => "Height",
             MediaProperty.DisplayAspectRatio => "Aspect ratio",
+            MediaProperty.VideoColorSpace => "Color space",
+            MediaProperty.VideoBitDepth => "Bit depth",
 
             // Audio tags
             MediaProperty.AudioFormat => "Audio format",
             MediaProperty.AudioBitRate => "Audio bitrate",
             MediaProperty.AudioSamplingRate => "Sampling rate",
             MediaProperty.AudioBitDepth => "Bit depth",
+            MediaProperty.AudioChannels => "Channels",
 
             // Existing localized properties
             MediaProperty.Title => Strings.Resources.PropertyTitle,
