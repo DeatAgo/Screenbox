@@ -34,6 +34,7 @@ public enum MediaProperty
     AudioSamplingRate,
     AudioBitDepth,
     AudioChannels,
+    Language,
 
     // Existing / Legacy properties preserved
     Subtitle,

@@ -162,6 +162,7 @@ public static class ItemLabelHelper
             MediaProperty.AudioSamplingRate => "Sampling rate",
             MediaProperty.AudioBitDepth => "Bit depth",
             MediaProperty.AudioChannels => "Channels",
+            MediaProperty.Language => "Language",
 
             // Existing localized properties
             MediaProperty.Title => Strings.Resources.PropertyTitle,

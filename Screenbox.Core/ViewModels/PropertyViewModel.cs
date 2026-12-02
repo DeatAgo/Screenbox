@@ -421,6 +421,7 @@ public sealed partial class PropertyViewModel : ObservableObject
                     AddOrReplace(audioEntries, MediaProperty.AudioChannels, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "Channel(s)/String"));
                     AddOrReplace(audioEntries, MediaProperty.AudioSamplingRate, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "SamplingRate/String"));
                     AddOrReplace(audioEntries, MediaProperty.AudioBitDepth, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "BitDepth/String"));
+                    AddOrReplace(audioEntries, MediaProperty.Language, mi.Get(MediaInfoLib::MediaInfo.StreamKind.Audio, 0, "Language/String"));
                 }
 
                 MediaProperties = mediaEntries;
