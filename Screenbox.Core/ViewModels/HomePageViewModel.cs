@@ -20,6 +20,7 @@ using Screenbox.Core.Services;
 using Windows.Storage;
 using Windows.Storage.AccessCache;
 using Windows.System;
+using Windows.UI.Xaml.Media.Imaging;
 
 namespace Screenbox.Core.ViewModels;
 
@@ -42,6 +43,7 @@ public sealed partial class HomePageViewModel : ObservableRecipient,
     private readonly DispatcherQueue _dispatcherQueue;
     private readonly DispatcherQueueTimer _changeDebounceTimer;
     private readonly ILogger<HomePageViewModel> _logger;
+    private readonly List<BitmapImage> _pinnedRecentThumbnails = new();
 
     public HomePageViewModel(
         RecentContext recentContext,
@@ -74,11 +76,50 @@ public sealed partial class HomePageViewModel : ObservableRecipient,
     {
         if (_generalSettings.ShowRecent)
         {
-            _changeDebounceTimer.Debounce(DebouncedAction, TimeSpan.FromMilliseconds(100));
+            _changeDebounceTimer.Debounce(DebouncedAction, TimeSpan.FromMilliseconds(350));
 
             async void DebouncedAction()
             {
-                await UpdateRecentMediaAsync(false).ConfigureAwait(false);
+                await UpdateRecentMediaAsync(false);
+                await HydrateMissingRecentThumbnailsAsync();
+
+                // MRU updates asynchronously on track transitions; re-check once if any top recent item is still missing artwork.
+                if (Recent.Take(6).Any(m => m.Thumbnail == null))
+                {
+                    await Task.Delay(900);
+                    await UpdateRecentMediaAsync(false);
+                    await HydrateMissingRecentThumbnailsAsync();
+                }
+            }
+        }
+    }
+
+    private async Task HydrateMissingRecentThumbnailsAsync()
+    {
+        foreach (var media in Recent.Take(10).ToList())
+        {
+            if (!media.DetailsLoaded)
+            {
+                await SafeLoadDetailsAsync(media);
+            }
+
+            if (media.Thumbnail == null)
+            {
+                await SafeLoadThumbnailAsync(media);
+            }
+        }
+
+        PinRecentThumbnails();
+    }
+
+    private void PinRecentThumbnails()
+    {
+        _pinnedRecentThumbnails.Clear();
+        foreach (var media in Recent.Take(10))
+        {
+            if (media.Thumbnail is { } thumbnail)
+            {
+                _pinnedRecentThumbnails.Add(thumbnail);
             }
         }
     }
@@ -120,6 +161,7 @@ public sealed partial class HomePageViewModel : ObservableRecipient,
                 Recent.Clear();
                 _recentContext.PathToMruMappings.Clear();
                 _recentContext.TokenToMediaMappings.Clear();
+                _pinnedRecentThumbnails.Clear();
                 _recentContext.IsLoaded = true;
             }
         }
@@ -237,6 +279,8 @@ public sealed partial class HomePageViewModel : ObservableRecipient,
         {
             await Task.WhenAll(loadingTasks);
         }
+
+        PinRecentThumbnails();
     }
 
     private async Task SafeLoadDetailsAsync(MediaViewModel media)

@@ -81,6 +81,7 @@ public sealed partial class MediaViewModel : ObservableRecipient
     public partial bool IsPlaying { get; set; }
 
     private WeakReference<BitmapImage>? _thumbnailRef;
+    private Task? _thumbnailLoadTask;
 
     public MediaViewModel(MediaViewModel source)
     {
@@ -197,39 +198,82 @@ public sealed partial class MediaViewModel : ObservableRecipient
         MediaInfo = MediaInfo.MergeSelective(parsedInfo);
     }
 
-    public async Task LoadThumbnailAsync()
+    public Task LoadThumbnailAsync()
     {
-        if (Thumbnail is not null) return;
+        if (Thumbnail is not null) return Task.CompletedTask;
+        if (_thumbnailLoadTask is { IsCompleted: false } existingTask) return existingTask;
 
-        if (Source is IFileMediaSource fileSource && await fileSource.GetStorageFileAsync() is { } file)
+        var task = LoadThumbnailCoreAsync();
+        _thumbnailLoadTask = task;
+        return task;
+    }
+
+    private async Task LoadThumbnailCoreAsync()
+    {
+        try
         {
-            using var source = await GetThumbnailSourceAsync(file);
-            if (source is null) return;
-            BitmapImage image = new()
-            {
-                DecodePixelType = DecodePixelType.Logical,
-                DecodePixelHeight = 300
-            };
+            if (Thumbnail is not null) return;
 
-            try
+            if (Source is IFileMediaSource fileSource && await fileSource.GetStorageFileAsync() is { } file)
             {
-                await image.SetSourceAsync(source);
-            }
-            catch (Exception)
-            {
-                // WinRT component not found exception???
-                return;
+                var source = await GetThumbnailSourceAsync(file);
+                if (source is null && MediaType == MediaPlaybackType.Video)
+                {
+                    // LibVLC may briefly hold the file handle while starting playback in fullscreen; retry twice.
+                    await Task.Delay(300);
+                    source = await GetThumbnailSourceAsync(file);
+                    if (source is null)
+                    {
+                        await Task.Delay(600);
+                        source = await GetThumbnailSourceAsync(file);
+                    }
+                }
+
+                if (source is not null)
+                {
+                    using (source)
+                    {
+                        BitmapImage image = new()
+                        {
+                            DecodePixelType = DecodePixelType.Logical,
+                            DecodePixelHeight = 300
+                        };
+
+                        try
+                        {
+                            await image.SetSourceAsync(source);
+                            Thumbnail = image;
+                            return;
+                        }
+                        catch (Exception)
+                        {
+                            // Fall through to MediaInfo.ArtworkUri below if available
+                        }
+                    }
+                }
             }
 
-            Thumbnail = image;
+            if (MediaInfo.ArtworkUri is { } artworkUri)
+            {
+                BitmapImage image = new()
+                {
+                    DecodePixelType = DecodePixelType.Logical,
+                    DecodePixelHeight = 300
+                };
+                image.ImageFailed += (_, _) =>
+                {
+                    if (ReferenceEquals(Thumbnail, image))
+                    {
+                        Thumbnail = null;
+                    }
+                };
+                image.UriSource = artworkUri;
+                Thumbnail = image;
+            }
         }
-        else if (MediaInfo.ArtworkUri is { } artworkUri)
+        finally
         {
-            Thumbnail = new BitmapImage(artworkUri)
-            {
-                DecodePixelType = DecodePixelType.Logical,
-                DecodePixelHeight = 300
-            };
+            _thumbnailLoadTask = null;
         }
     }
 
