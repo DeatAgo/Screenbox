@@ -463,441 +463,680 @@
                         Command="{x:Bind ViewModel.ResetSubtitleAppearanceCommand}"
                         Content="Reset style" />
                     <ctc:SettingsExpander.Items>
-                        <!--  Live Preview  -->
-                        <ctc:SettingsCard ContentAlignment="Left">
-                            <StackPanel Spacing="8">
+                        <ctc:SettingsCard
+                            Padding="0"
+                            HorizontalContentAlignment="Stretch"
+                            ContentAlignment="Vertical">
+                            <StackPanel UseLayoutRounding="True">
+                                <!--  1. Live Preview  -->
                                 <Border
-                                    MinWidth="320"
-                                    MinHeight="96"
-                                    Padding="16,12"
-                                    HorizontalAlignment="Left"
-                                    Background="#FF202020"
+                                    Padding="16,14"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="6">
-                                    <Border
-                                        Margin="{x:Bind ViewModel.PreviewSubtitleMargin, Mode=OneWay}"
-                                        Padding="8,4"
-                                        HorizontalAlignment="{x:Bind ViewModel.PreviewHorizontalAlignment, Mode=OneWay}"
-                                        VerticalAlignment="Bottom"
-                                        Background="{x:Bind ViewModel.PreviewBackgroundBrush, Mode=OneWay}"
-                                        CornerRadius="4">
-                                        <Grid>
-                                            <!--  Drop Shadow Simulation  -->
-                                            <TextBlock
-                                                Margin="{x:Bind ViewModel.PreviewShadowMargin, Mode=OneWay}"
-                                                FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
-                                                FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
-                                                FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
-                                                Foreground="{x:Bind ViewModel.PreviewShadowBrush, Mode=OneWay}"
-                                                Text="Sample subtitle"
-                                                TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind ViewModel.PreviewShadowVisibility, Mode=OneWay}" />
-                                            <!--  4-Way Outline Simulation  -->
-                                            <TextBlock
-                                                Margin="{x:Bind ViewModel.PreviewOutlineMarginLeft, Mode=OneWay}"
-                                                FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
-                                                FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
-                                                FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
-                                                Foreground="{x:Bind ViewModel.PreviewOutlineBrush, Mode=OneWay}"
-                                                Text="Sample subtitle"
-                                                TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind ViewModel.PreviewOutlineVisibility, Mode=OneWay}" />
-                                            <TextBlock
-                                                Margin="{x:Bind ViewModel.PreviewOutlineMarginRight, Mode=OneWay}"
-                                                FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
-                                                FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
-                                                FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
-                                                Foreground="{x:Bind ViewModel.PreviewOutlineBrush, Mode=OneWay}"
-                                                Text="Sample subtitle"
-                                                TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind ViewModel.PreviewOutlineVisibility, Mode=OneWay}" />
-                                            <TextBlock
-                                                Margin="{x:Bind ViewModel.PreviewOutlineMarginTop, Mode=OneWay}"
-                                                FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
-                                                FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
-                                                FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
-                                                Foreground="{x:Bind ViewModel.PreviewOutlineBrush, Mode=OneWay}"
-                                                Text="Sample subtitle"
-                                                TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind ViewModel.PreviewOutlineVisibility, Mode=OneWay}" />
-                                            <TextBlock
-                                                Margin="{x:Bind ViewModel.PreviewOutlineMarginBottom, Mode=OneWay}"
-                                                FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
-                                                FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
-                                                FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
-                                                Foreground="{x:Bind ViewModel.PreviewOutlineBrush, Mode=OneWay}"
-                                                Text="Sample subtitle"
-                                                TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
-                                                TextWrapping="Wrap"
-                                                Visibility="{x:Bind ViewModel.PreviewOutlineVisibility, Mode=OneWay}" />
-                                            <!--  Main Subtitle Text  -->
-                                            <TextBlock
-                                                FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
-                                                FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
-                                                FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
-                                                Foreground="{x:Bind ViewModel.PreviewForegroundBrush, Mode=OneWay}"
-                                                Text="Sample subtitle"
-                                                TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
-                                                TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
+                                    BorderThickness="0,0,0,1">
+                                    <StackPanel Spacing="8">
+                                        <Border
+                                            MinWidth="320"
+                                            MinHeight="96"
+                                            Padding="16,12"
+                                            HorizontalAlignment="Left"
+                                            Background="#FF202020"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6">
+                                            <Border
+                                                Margin="{x:Bind ViewModel.PreviewSubtitleMargin, Mode=OneWay}"
+                                                Padding="8,4"
+                                                HorizontalAlignment="{x:Bind ViewModel.PreviewHorizontalAlignment, Mode=OneWay}"
+                                                VerticalAlignment="Bottom"
+                                                Background="{x:Bind ViewModel.PreviewBackgroundBrush, Mode=OneWay}"
+                                                CornerRadius="4">
+                                                <Grid>
+                                                    <TextBlock
+                                                        Margin="{x:Bind ViewModel.PreviewShadowMargin, Mode=OneWay}"
+                                                        FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
+                                                        FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
+                                                        FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
+                                                        Foreground="{x:Bind ViewModel.PreviewShadowBrush, Mode=OneWay}"
+                                                        Text="Sample subtitle"
+                                                        TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind ViewModel.PreviewShadowVisibility, Mode=OneWay}" />
+                                                    <TextBlock
+                                                        Margin="{x:Bind ViewModel.PreviewOutlineMarginLeft, Mode=OneWay}"
+                                                        FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
+                                                        FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
+                                                        FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
+                                                        Foreground="{x:Bind ViewModel.PreviewOutlineBrush, Mode=OneWay}"
+                                                        Text="Sample subtitle"
+                                                        TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind ViewModel.PreviewOutlineVisibility, Mode=OneWay}" />
+                                                    <TextBlock
+                                                        Margin="{x:Bind ViewModel.PreviewOutlineMarginRight, Mode=OneWay}"
+                                                        FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
+                                                        FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
+                                                        FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
+                                                        Foreground="{x:Bind ViewModel.PreviewOutlineBrush, Mode=OneWay}"
+                                                        Text="Sample subtitle"
+                                                        TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind ViewModel.PreviewOutlineVisibility, Mode=OneWay}" />
+                                                    <TextBlock
+                                                        Margin="{x:Bind ViewModel.PreviewOutlineMarginTop, Mode=OneWay}"
+                                                        FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
+                                                        FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
+                                                        FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
+                                                        Foreground="{x:Bind ViewModel.PreviewOutlineBrush, Mode=OneWay}"
+                                                        Text="Sample subtitle"
+                                                        TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind ViewModel.PreviewOutlineVisibility, Mode=OneWay}" />
+                                                    <TextBlock
+                                                        Margin="{x:Bind ViewModel.PreviewOutlineMarginBottom, Mode=OneWay}"
+                                                        FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
+                                                        FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
+                                                        FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
+                                                        Foreground="{x:Bind ViewModel.PreviewOutlineBrush, Mode=OneWay}"
+                                                        Text="Sample subtitle"
+                                                        TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
+                                                        TextWrapping="Wrap"
+                                                        Visibility="{x:Bind ViewModel.PreviewOutlineVisibility, Mode=OneWay}" />
+                                                    <TextBlock
+                                                        FontFamily="{x:Bind ViewModel.PreviewFontFamily, Mode=OneWay}"
+                                                        FontSize="{x:Bind ViewModel.PreviewFontSize, Mode=OneWay}"
+                                                        FontWeight="{x:Bind ViewModel.PreviewFontWeight, Mode=OneWay}"
+                                                        Foreground="{x:Bind ViewModel.PreviewForegroundBrush, Mode=OneWay}"
+                                                        Text="Sample subtitle"
+                                                        TextAlignment="{x:Bind ViewModel.PreviewTextAlignment, Mode=OneWay}"
+                                                        TextWrapping="Wrap" />
+                                                </Grid>
+                                            </Border>
+                                        </Border>
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Applies when opening the next video." />
+                                    </StackPanel>
                                 </Border>
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="Applies when opening the next video." />
+
+                                <!--  2. Preferred language  -->
+                                <Grid
+                                    MinHeight="64"
+                                    Padding="16,12"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Preferred language" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Default subtitle track selection when opening videos" />
+                                    </StackPanel>
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="8">
+                                        <TextBox
+                                            Width="110"
+                                            PlaceholderText="e.g. en,ja"
+                                            Text="{x:Bind ViewModel.SubtitlePreferredLanguageCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            Visibility="{x:Bind ViewModel.IsCustomSubtitleLanguageVisible, Mode=OneWay}" />
+                                        <ComboBox
+                                            MinWidth="160"
+                                            ItemsSource="{x:Bind ViewModel.SubtitleLanguageOptions}"
+                                            SelectedIndex="{x:Bind ViewModel.SelectedSubtitleLanguageIndex, Mode=TwoWay}">
+                                            <interactivity:Interaction.Behaviors>
+                                                <behaviors:ComboBoxWidthFromPopupBehavior />
+                                            </interactivity:Interaction.Behaviors>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  3. Allow embedded formatting  -->
+                                <Grid
+                                    MinHeight="64"
+                                    Padding="16,12"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Allow embedded formatting" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Let subtitle files keep their embedded colors and formatting tags" />
+                                    </StackPanel>
+                                    <ToggleSwitch
+                                        Grid.Column="1"
+                                        MinWidth="0"
+                                        VerticalAlignment="Center"
+                                        IsOn="{x:Bind ViewModel.SubtitleAllowEmbeddedFormatting, Mode=TwoWay}" />
+                                </Grid>
+
+                                <!--  4. Font  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Font" />
+                                    <ComboBox
+                                        Grid.Column="1"
+                                        MinWidth="200"
+                                        VerticalAlignment="Center"
+                                        ItemsSource="{x:Bind ViewModel.SubtitleFontOptions}"
+                                        SelectedItem="{x:Bind ViewModel.SubtitleFontFamily, Mode=TwoWay}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock FontFamily="{x:Bind}" Text="{x:Bind}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                        <interactivity:Interaction.Behaviors>
+                                            <behaviors:ComboBoxWidthFromPopupBehavior />
+                                        </interactivity:Interaction.Behaviors>
+                                    </ComboBox>
+                                </Grid>
+
+                                <!--  5. Text size  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Text size" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <TextBlock
+                                            MinWidth="46"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.SubtitleTextScaleLabel, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            Width="160"
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="250"
+                                            Minimum="50"
+                                            StepFrequency="5"
+                                            Value="{x:Bind ViewModel.SubtitleTextScale, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  6. Vertical margin  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Vertical margin" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <TextBlock
+                                            MinWidth="46"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.SubtitleMarginLabel, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            Width="160"
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="200"
+                                            Minimum="0"
+                                            StepFrequency="5"
+                                            Value="{x:Bind ViewModel.SubtitleMargin, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  7. Horizontal alignment  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Horizontal alignment" />
+                                    <ComboBox
+                                        Grid.Column="1"
+                                        MinWidth="150"
+                                        VerticalAlignment="Center"
+                                        SelectedIndex="{x:Bind ViewModel.SubtitleAlignment, Mode=TwoWay}">
+                                        <interactivity:Interaction.Behaviors>
+                                            <behaviors:ComboBoxWidthFromPopupBehavior />
+                                        </interactivity:Interaction.Behaviors>
+                                        <x:String>Center</x:String>
+                                        <x:String>Left</x:String>
+                                        <x:String>Right</x:String>
+                                    </ComboBox>
+                                </Grid>
+
+                                <!--  8. Text color  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Text color" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Height="32"
+                                        Padding="8,4"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="Text color">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border
+                                                Width="32"
+                                                Height="16"
+                                                Background="{x:Bind ViewModel.SubtitleTextSwatchBrush, Mode=OneWay}"
+                                                BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="3" />
+                                            <FontIcon
+                                                FontSize="12"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Glyph="&#xE790;" />
+                                        </StackPanel>
+                                        <Button.Flyout>
+                                            <Flyout>
+                                                <ColorPicker
+                                                    ColorSpectrumShape="Ring"
+                                                    IsAlphaEnabled="False"
+                                                    IsColorChannelTextInputVisible="True"
+                                                    IsHexInputVisible="True"
+                                                    Color="{x:Bind ViewModel.SubtitleTextColor, Mode=TwoWay}" />
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+
+                                <!--  9. Text opacity  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Text opacity" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <TextBlock
+                                            MinWidth="46"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.SubtitleTextOpacityLabel, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            Width="160"
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="100"
+                                            Minimum="10"
+                                            StepFrequency="5"
+                                            Value="{x:Bind ViewModel.SubtitleTextOpacityPercent, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  10. Background color  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Background color" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Height="32"
+                                        Padding="8,4"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="Background color">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border
+                                                Width="32"
+                                                Height="16"
+                                                Background="{x:Bind ViewModel.SubtitleBackgroundSwatchBrush, Mode=OneWay}"
+                                                BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="3" />
+                                            <FontIcon
+                                                FontSize="12"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Glyph="&#xE790;" />
+                                        </StackPanel>
+                                        <Button.Flyout>
+                                            <Flyout>
+                                                <ColorPicker
+                                                    ColorSpectrumShape="Ring"
+                                                    IsAlphaEnabled="False"
+                                                    IsColorChannelTextInputVisible="True"
+                                                    IsHexInputVisible="True"
+                                                    Color="{x:Bind ViewModel.SubtitleBackgroundColor, Mode=TwoWay}" />
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+
+                                <!--  11. Background opacity  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Background opacity" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <TextBlock
+                                            MinWidth="46"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.SubtitleBackgroundOpacityLabel, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            Width="160"
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="100"
+                                            Minimum="0"
+                                            StepFrequency="5"
+                                            Value="{x:Bind ViewModel.SubtitleBackgroundOpacityPercent, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  12. Outline thickness  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Outline thickness" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <TextBlock
+                                            MinWidth="72"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.SubtitleOutlineThicknessLabel, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            Width="160"
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="6"
+                                            Minimum="0"
+                                            StepFrequency="1"
+                                            Value="{x:Bind ViewModel.SubtitleOutlineThickness, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  13. Outline color  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Outline color" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Height="32"
+                                        Padding="8,4"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="Outline color">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border
+                                                Width="32"
+                                                Height="16"
+                                                Background="{x:Bind ViewModel.SubtitleOutlineSwatchBrush, Mode=OneWay}"
+                                                BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="3" />
+                                            <FontIcon
+                                                FontSize="12"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Glyph="&#xE790;" />
+                                        </StackPanel>
+                                        <Button.Flyout>
+                                            <Flyout>
+                                                <ColorPicker
+                                                    ColorSpectrumShape="Ring"
+                                                    IsAlphaEnabled="False"
+                                                    IsColorChannelTextInputVisible="True"
+                                                    IsHexInputVisible="True"
+                                                    Color="{x:Bind ViewModel.SubtitleOutlineColor, Mode=TwoWay}" />
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+
+                                <!--  14. Outline opacity  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Outline opacity" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <TextBlock
+                                            MinWidth="46"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.SubtitleOutlineOpacityLabel, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            Width="160"
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="100"
+                                            Minimum="0"
+                                            StepFrequency="5"
+                                            Value="{x:Bind ViewModel.SubtitleOutlineOpacityPercent, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  15. Drop shadow  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Drop shadow" />
+                                    <ToggleSwitch
+                                        Grid.Column="1"
+                                        MinWidth="0"
+                                        VerticalAlignment="Center"
+                                        IsOn="{x:Bind ViewModel.SubtitleShadow, Mode=TwoWay}" />
+                                </Grid>
+
+                                <!--  16. Drop shadow color  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Drop shadow color" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Height="32"
+                                        Padding="8,4"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="Drop shadow color"
+                                        IsEnabled="{x:Bind ViewModel.SubtitleShadow, Mode=OneWay}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border
+                                                Width="32"
+                                                Height="16"
+                                                Background="{x:Bind ViewModel.SubtitleShadowSwatchBrush, Mode=OneWay}"
+                                                BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="3" />
+                                            <FontIcon
+                                                FontSize="12"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Glyph="&#xE790;" />
+                                        </StackPanel>
+                                        <Button.Flyout>
+                                            <Flyout>
+                                                <ColorPicker
+                                                    ColorSpectrumShape="Ring"
+                                                    IsAlphaEnabled="False"
+                                                    IsColorChannelTextInputVisible="True"
+                                                    IsHexInputVisible="True"
+                                                    Color="{x:Bind ViewModel.SubtitleShadowColor, Mode=TwoWay}" />
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </Grid>
+
+                                <!--  17. Drop shadow angle  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Drop shadow angle" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <TextBlock
+                                            MinWidth="46"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.SubtitleShadowAngleLabel, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            Width="160"
+                                            IsEnabled="{x:Bind ViewModel.SubtitleShadow, Mode=OneWay}"
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="360"
+                                            Minimum="0"
+                                            StepFrequency="15"
+                                            Value="{x:Bind ViewModel.SubtitleShadowAngle, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  18. Drop shadow distance  -->
+                                <Grid
+                                    MinHeight="56"
+                                    Padding="16,10"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Drop shadow distance" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="12">
+                                        <TextBlock
+                                            MinWidth="46"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{x:Bind ViewModel.SubtitleShadowDistanceLabel, Mode=OneWay}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            Width="160"
+                                            IsEnabled="{x:Bind ViewModel.SubtitleShadow, Mode=OneWay}"
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="20"
+                                            Minimum="0"
+                                            StepFrequency="1"
+                                            Value="{x:Bind ViewModel.SubtitleShadowDistance, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!--  19. Bold  -->
+                                <Grid MinHeight="56" Padding="16,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="Bold" />
+                                    <ToggleSwitch
+                                        Grid.Column="1"
+                                        MinWidth="0"
+                                        VerticalAlignment="Center"
+                                        IsOn="{x:Bind ViewModel.SubtitleBold, Mode=TwoWay}" />
+                                </Grid>
                             </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Preferred Subtitle Language  -->
-                        <ctc:SettingsCard Description="Default subtitle track selection when opening videos" Header="Preferred language">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBox
-                                    Width="110"
-                                    PlaceholderText="e.g. en,ja"
-                                    Text="{x:Bind ViewModel.SubtitlePreferredLanguageCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    Visibility="{x:Bind ViewModel.IsCustomSubtitleLanguageVisible, Mode=OneWay}" />
-                                <ComboBox
-                                    MinWidth="160"
-                                    ItemsSource="{x:Bind ViewModel.SubtitleLanguageOptions}"
-                                    SelectedIndex="{x:Bind ViewModel.SelectedSubtitleLanguageIndex, Mode=TwoWay}">
-                                    <interactivity:Interaction.Behaviors>
-                                        <behaviors:ComboBoxWidthFromPopupBehavior />
-                                    </interactivity:Interaction.Behaviors>
-                                </ComboBox>
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Allow Embedded Subtitle Formatting  -->
-                        <ctc:SettingsCard Description="Let subtitle files keep their embedded colors and formatting tags" Header="Allow embedded formatting">
-                            <ToggleSwitch IsOn="{x:Bind ViewModel.SubtitleAllowEmbeddedFormatting, Mode=TwoWay}" />
-                        </ctc:SettingsCard>
-
-                        <!--  Font Type  -->
-                        <ctc:SettingsCard Header="Font">
-                            <ComboBox
-                                MinWidth="200"
-                                ItemsSource="{x:Bind ViewModel.SubtitleFontOptions}"
-                                SelectedItem="{x:Bind ViewModel.SubtitleFontFamily, Mode=TwoWay}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <TextBlock FontFamily="{x:Bind}" Text="{x:Bind}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                                <interactivity:Interaction.Behaviors>
-                                    <behaviors:ComboBoxWidthFromPopupBehavior />
-                                </interactivity:Interaction.Behaviors>
-                            </ComboBox>
-                        </ctc:SettingsCard>
-
-                        <!--  Text Size Slider  -->
-                        <ctc:SettingsCard Header="Text size">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock
-                                    MinWidth="46"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SubtitleTextScaleLabel, Mode=OneWay}"
-                                    TextAlignment="Right" />
-                                <Slider
-                                    Width="160"
-                                    IsThumbToolTipEnabled="False"
-                                    Maximum="250"
-                                    Minimum="50"
-                                    StepFrequency="5"
-                                    Value="{x:Bind ViewModel.SubtitleTextScale, Mode=TwoWay}" />
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Vertical Margin Slider  -->
-                        <ctc:SettingsCard Header="Vertical margin">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock
-                                    MinWidth="46"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SubtitleMarginLabel, Mode=OneWay}"
-                                    TextAlignment="Right" />
-                                <Slider
-                                    Width="160"
-                                    IsThumbToolTipEnabled="False"
-                                    Maximum="200"
-                                    Minimum="0"
-                                    StepFrequency="5"
-                                    Value="{x:Bind ViewModel.SubtitleMargin, Mode=TwoWay}" />
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Horizontal Alignment  -->
-                        <ctc:SettingsCard Header="Horizontal alignment">
-                            <ComboBox MinWidth="150" SelectedIndex="{x:Bind ViewModel.SubtitleAlignment, Mode=TwoWay}">
-                                <interactivity:Interaction.Behaviors>
-                                    <behaviors:ComboBoxWidthFromPopupBehavior />
-                                </interactivity:Interaction.Behaviors>
-                                <x:String>Center</x:String>
-                                <x:String>Left</x:String>
-                                <x:String>Right</x:String>
-                            </ComboBox>
-                        </ctc:SettingsCard>
-
-                        <!--  Free Text Color Picker  -->
-                        <ctc:SettingsCard Header="Text color">
-                            <Button
-                                Height="32"
-                                Padding="8,4"
-                                AutomationProperties.Name="Text color">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border
-                                        Width="32"
-                                        Height="16"
-                                        Background="{x:Bind ViewModel.SubtitleTextSwatchBrush, Mode=OneWay}"
-                                        BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="3" />
-                                    <FontIcon
-                                        FontSize="12"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Glyph="&#xE790;" />
-                                </StackPanel>
-                                <Button.Flyout>
-                                    <Flyout>
-                                        <ColorPicker
-                                            ColorSpectrumShape="Ring"
-                                            IsAlphaEnabled="False"
-                                            IsColorChannelTextInputVisible="True"
-                                            IsHexInputVisible="True"
-                                            Color="{x:Bind ViewModel.SubtitleTextColor, Mode=TwoWay}" />
-                                    </Flyout>
-                                </Button.Flyout>
-                            </Button>
-                        </ctc:SettingsCard>
-
-                        <!--  Text Opacity Slider  -->
-                        <ctc:SettingsCard Header="Text opacity">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock
-                                    MinWidth="46"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SubtitleTextOpacityLabel, Mode=OneWay}"
-                                    TextAlignment="Right" />
-                                <Slider
-                                    Width="160"
-                                    IsThumbToolTipEnabled="False"
-                                    Maximum="100"
-                                    Minimum="10"
-                                    StepFrequency="5"
-                                    Value="{x:Bind ViewModel.SubtitleTextOpacityPercent, Mode=TwoWay}" />
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Free Background Color Picker  -->
-                        <ctc:SettingsCard Header="Background color">
-                            <Button
-                                Height="32"
-                                Padding="8,4"
-                                AutomationProperties.Name="Background color">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border
-                                        Width="32"
-                                        Height="16"
-                                        Background="{x:Bind ViewModel.SubtitleBackgroundSwatchBrush, Mode=OneWay}"
-                                        BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="3" />
-                                    <FontIcon
-                                        FontSize="12"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Glyph="&#xE790;" />
-                                </StackPanel>
-                                <Button.Flyout>
-                                    <Flyout>
-                                        <ColorPicker
-                                            ColorSpectrumShape="Ring"
-                                            IsAlphaEnabled="False"
-                                            IsColorChannelTextInputVisible="True"
-                                            IsHexInputVisible="True"
-                                            Color="{x:Bind ViewModel.SubtitleBackgroundColor, Mode=TwoWay}" />
-                                    </Flyout>
-                                </Button.Flyout>
-                            </Button>
-                        </ctc:SettingsCard>
-
-                        <!--  Background Opacity Slider  -->
-                        <ctc:SettingsCard Header="Background opacity">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock
-                                    MinWidth="46"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SubtitleBackgroundOpacityLabel, Mode=OneWay}"
-                                    TextAlignment="Right" />
-                                <Slider
-                                    Width="160"
-                                    IsThumbToolTipEnabled="False"
-                                    Maximum="100"
-                                    Minimum="0"
-                                    StepFrequency="5"
-                                    Value="{x:Bind ViewModel.SubtitleBackgroundOpacityPercent, Mode=TwoWay}" />
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Outline Thickness Slider  -->
-                        <ctc:SettingsCard Header="Outline thickness">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock
-                                    MinWidth="72"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SubtitleOutlineThicknessLabel, Mode=OneWay}"
-                                    TextAlignment="Right" />
-                                <Slider
-                                    Width="160"
-                                    IsThumbToolTipEnabled="False"
-                                    Maximum="6"
-                                    Minimum="0"
-                                    StepFrequency="1"
-                                    Value="{x:Bind ViewModel.SubtitleOutlineThickness, Mode=TwoWay}" />
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Free Outline Color Picker  -->
-                        <ctc:SettingsCard Header="Outline color">
-                            <Button
-                                Height="32"
-                                Padding="8,4"
-                                AutomationProperties.Name="Outline color">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border
-                                        Width="32"
-                                        Height="16"
-                                        Background="{x:Bind ViewModel.SubtitleOutlineSwatchBrush, Mode=OneWay}"
-                                        BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="3" />
-                                    <FontIcon
-                                        FontSize="12"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Glyph="&#xE790;" />
-                                </StackPanel>
-                                <Button.Flyout>
-                                    <Flyout>
-                                        <ColorPicker
-                                            ColorSpectrumShape="Ring"
-                                            IsAlphaEnabled="False"
-                                            IsColorChannelTextInputVisible="True"
-                                            IsHexInputVisible="True"
-                                            Color="{x:Bind ViewModel.SubtitleOutlineColor, Mode=TwoWay}" />
-                                    </Flyout>
-                                </Button.Flyout>
-                            </Button>
-                        </ctc:SettingsCard>
-
-                        <!--  Outline Opacity Slider  -->
-                        <ctc:SettingsCard Header="Outline opacity">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock
-                                    MinWidth="46"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SubtitleOutlineOpacityLabel, Mode=OneWay}"
-                                    TextAlignment="Right" />
-                                <Slider
-                                    Width="160"
-                                    IsThumbToolTipEnabled="False"
-                                    Maximum="100"
-                                    Minimum="0"
-                                    StepFrequency="5"
-                                    Value="{x:Bind ViewModel.SubtitleOutlineOpacityPercent, Mode=TwoWay}" />
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Drop Shadow Toggle  -->
-                        <ctc:SettingsCard Header="Drop shadow">
-                            <ToggleSwitch IsOn="{x:Bind ViewModel.SubtitleShadow, Mode=TwoWay}" />
-                        </ctc:SettingsCard>
-
-                        <!--  Free Drop Shadow Color Picker  -->
-                        <ctc:SettingsCard Header="Drop shadow color">
-                            <Button
-                                Height="32"
-                                Padding="8,4"
-                                AutomationProperties.Name="Drop shadow color"
-                                IsEnabled="{x:Bind ViewModel.SubtitleShadow, Mode=OneWay}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border
-                                        Width="32"
-                                        Height="16"
-                                        Background="{x:Bind ViewModel.SubtitleShadowSwatchBrush, Mode=OneWay}"
-                                        BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="3" />
-                                    <FontIcon
-                                        FontSize="12"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Glyph="&#xE790;" />
-                                </StackPanel>
-                                <Button.Flyout>
-                                    <Flyout>
-                                        <ColorPicker
-                                            ColorSpectrumShape="Ring"
-                                            IsAlphaEnabled="False"
-                                            IsColorChannelTextInputVisible="True"
-                                            IsHexInputVisible="True"
-                                            Color="{x:Bind ViewModel.SubtitleShadowColor, Mode=TwoWay}" />
-                                    </Flyout>
-                                </Button.Flyout>
-                            </Button>
-                        </ctc:SettingsCard>
-
-                        <!--  Drop Shadow Angle Slider  -->
-                        <ctc:SettingsCard Header="Drop shadow angle">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock
-                                    MinWidth="46"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SubtitleShadowAngleLabel, Mode=OneWay}"
-                                    TextAlignment="Right" />
-                                <Slider
-                                    Width="160"
-                                    IsEnabled="{x:Bind ViewModel.SubtitleShadow, Mode=OneWay}"
-                                    IsThumbToolTipEnabled="False"
-                                    Maximum="360"
-                                    Minimum="0"
-                                    StepFrequency="15"
-                                    Value="{x:Bind ViewModel.SubtitleShadowAngle, Mode=TwoWay}" />
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Drop Shadow Offset Distance Slider  -->
-                        <ctc:SettingsCard Header="Drop shadow distance">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock
-                                    MinWidth="46"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind ViewModel.SubtitleShadowDistanceLabel, Mode=OneWay}"
-                                    TextAlignment="Right" />
-                                <Slider
-                                    Width="160"
-                                    IsEnabled="{x:Bind ViewModel.SubtitleShadow, Mode=OneWay}"
-                                    IsThumbToolTipEnabled="False"
-                                    Maximum="20"
-                                    Minimum="0"
-                                    StepFrequency="1"
-                                    Value="{x:Bind ViewModel.SubtitleShadowDistance, Mode=TwoWay}" />
-                            </StackPanel>
-                        </ctc:SettingsCard>
-
-                        <!--  Bold Toggle  -->
-                        <ctc:SettingsCard Header="Bold">
-                            <ToggleSwitch IsOn="{x:Bind ViewModel.SubtitleBold, Mode=TwoWay}" />
                         </ctc:SettingsCard>
                     </ctc:SettingsExpander.Items>
                 </ctc:SettingsExpander>
