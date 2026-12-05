@@ -100,7 +100,7 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" MinWidth="240" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 

@@ -143,7 +143,29 @@ public static class LyricsHelper
         if (timedLines.Count > 0)
         {
             var sorted = timedLines.OrderBy(l => l.Timestamp!.Value).ToList();
-            return new ParsedLyrics(sorted, HasTimestamps: true, HasLyrics: true);
+            var grouped = new List<LyricLine>(sorted.Count);
+
+            foreach (var line in sorted)
+            {
+                if (grouped.Count > 0 &&
+                    Math.Abs((line.Timestamp!.Value - grouped[^1].Timestamp!.Value).TotalMilliseconds) <= 50)
+                {
+                    var prev = grouped[^1];
+                    string mergedText = prev.Text == "♪"
+                        ? line.Text
+                        : line.Text == "♪"
+                            ? prev.Text
+                            : $"{prev.Text}\n{line.Text}";
+
+                    grouped[^1] = new LyricLine(mergedText, prev.Timestamp);
+                }
+                else
+                {
+                    grouped.Add(line);
+                }
+            }
+
+            return new ParsedLyrics(grouped, HasTimestamps: true, HasLyrics: true);
         }
 
         var plainLines = rawLines

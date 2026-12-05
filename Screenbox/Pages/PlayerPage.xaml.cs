@@ -591,6 +591,13 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
                 RefreshDockedLyricsMedia(ViewModel.Media);
                 break;
             case nameof(PlayerPageViewModel.ControlsHidden):
+                if (ViewModel.PlayerVisibility == PlayerVisibilityState.Minimal && ViewModel.ControlsHidden)
+                {
+                    ViewModel.ControlsHidden = false;
+                    VisualStateManager.GoToState(this, "ControlsVisible", false);
+                    break;
+                }
+
                 if (ViewModel.ControlsHidden && _isPointerOverPropertiesSidebar)
                 {
                     ViewModel.ControlsHidden = false;
@@ -615,7 +622,8 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
                         break;
                     case WindowViewMode.Compact:
                         ViewModel.PlayerVisibility = PlayerVisibilityState.Visible;
-                        VisualStateManager.GoToState(this, "CompactOverlay", true);
+                        VisualStateManager.GoToState(this, "CompactOverlay", false);
+                        VisualStateManager.GoToState(this, "ControlsVisible", false);
                         LeftPropertiesSidebar.Visibility = Visibility.Collapsed;
                         RightPropertiesSidebar.Visibility = Visibility.Collapsed;
                         LeftLyricsSidebar.Visibility = Visibility.Collapsed;
@@ -643,20 +651,21 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
                 {
                     case PlayerVisibilityState.Visible:
                         VisualStateManager.GoToState(this, "NoPreview", true);
-                        VisualStateManager.GoToState(this, "Normal", true);
+                        VisualStateManager.GoToState(this, ViewModel.ViewMode == WindowViewMode.FullScreen ? "Fullscreen" : "Normal", true);
                         PlayerTitleBar.RefreshDragRegion();
                         RestoreDockedSidebarIfNeeded();
                         RestoreDockedLyricsSidebarIfNeeded();
                         break;
                     case PlayerVisibilityState.Minimal:
-                        VisualStateManager.GoToState(this, "MiniPlayer", true);
+                        VisualStateManager.GoToState(this, "MiniPlayer", false);
+                        VisualStateManager.GoToState(this, "ControlsVisible", false);
                         LeftPropertiesSidebar.Visibility = Visibility.Collapsed;
                         RightPropertiesSidebar.Visibility = Visibility.Collapsed;
                         LeftLyricsSidebar.Visibility = Visibility.Collapsed;
                         RightLyricsSidebar.Visibility = Visibility.Collapsed;
                         break;
                     case PlayerVisibilityState.Hidden:
-                        VisualStateManager.GoToState(this, "Hidden", true);
+                        VisualStateManager.GoToState(this, "Hidden", false);
                         LeftPropertiesSidebar.Visibility = Visibility.Collapsed;
                         RightPropertiesSidebar.Visibility = Visibility.Collapsed;
                         LeftLyricsSidebar.Visibility = Visibility.Collapsed;
@@ -857,7 +866,14 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
 
     private void ControlsVisibilityStates_OnCurrentStateChanged(object sender, VisualStateChangedEventArgs e)
     {
-        if (e.NewState.Name == nameof(ControlsHidden))
+        if (ViewModel.PlayerVisibility == PlayerVisibilityState.Minimal && e.NewState?.Name == nameof(ControlsHidden))
+        {
+            ViewModel.ControlsHidden = false;
+            VisualStateManager.GoToState(this, "ControlsVisible", false);
+            return;
+        }
+
+        if (e.NewState?.Name == nameof(ControlsHidden))
         {
             HiddenButton.Focus(FocusState.Programmatic);
         }
