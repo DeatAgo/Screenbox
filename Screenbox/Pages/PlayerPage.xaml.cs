@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Diagnostics;
@@ -16,6 +18,7 @@ using Screenbox.Dialogs;
 using Screenbox.Helpers;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
+using Windows.Media.Core;
 using Windows.System;
 using Windows.UI.Core;
 using Windows.UI.Xaml;
@@ -28,18 +31,23 @@ using Windows.UI.Xaml.Navigation;
 
 namespace Screenbox.Pages;
 
-public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
+public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>, IRecipient<LyricsDockMessage>
 {
     internal PlayerPageViewModel ViewModel => (PlayerPageViewModel)DataContext;
 
     private static readonly bool _isArabicLanguage = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "ar";
 
     private readonly DispatcherQueueTimer _delayFlyoutOpenTimer;
+    private readonly LyricsViewModel _lyricsViewModel = new();
     private CancellationTokenSource? _animationCancellationTokenSource;
     private CancellationTokenSource? _emptyArtDelayCts;
+    private SeekBar? _seekBar;
     private MediaViewModel? _trackedMedia;
     private MediaViewModel? _dockedPropertiesMedia;
+    private MediaViewModel? _dockedLyricsMedia;
+    private PropertiesDockMode _lyricsDockMode = PropertiesDockMode.Right;
     private bool _isDockedSidebarOpen;
+    private bool _isLyricsSidebarOpen;
     private bool _startup;
     private bool _isRefreshingDockedProperties;
     private bool _isPointerOverPropertiesSidebar;
@@ -53,10 +61,16 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
         RegisterSeekBarPointerHandlers();
         UpdatePreviewType();
 
+        LeftLyricsView.ViewModel = _lyricsViewModel;
+        RightLyricsView.ViewModel = _lyricsViewModel;
+        _lyricsViewModel.SetAvailableFonts(GetSystemFontFamilies());
+        _lyricsViewModel.SeekRequested += LyricsViewModel_SeekRequested;
+
         ViewModel.PropertyChanged += ViewModelOnPropertyChanged;
         UpdateTrackedMedia();
         LayoutRoot.ActualThemeChanged += OnActualThemeChanged;
-        WeakReferenceMessenger.Default.Register(this);
+        WeakReferenceMessenger.Default.Register<PropertiesDockMessage>(this);
+        WeakReferenceMessenger.Default.Register<LyricsDockMessage>(this);
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -140,6 +154,34 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
         ApplyDockedSidebarState(message.Mode);
     }
 
+    public void Receive(LyricsDockMessage message)
+    {
+        if (!message.IsOpen || message.Mode == PropertiesDockMode.Floating || ViewModel.Media == null)
+        {
+            CloseDockedLyrics_Click(this, new RoutedEventArgs());
+            return;
+        }
+
+        _dockedLyricsMedia = message.Media ?? ViewModel.Media;
+        _lyricsDockMode = message.Mode;
+        _isLyricsSidebarOpen = true;
+
+        if (ViewModel.ViewMode == WindowViewMode.Compact)
+        {
+            LeftLyricsSidebar.Visibility = Visibility.Collapsed;
+            RightLyricsSidebar.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        if (ViewModel.PlayerVisibility != PlayerVisibilityState.Visible)
+        {
+            ViewModel.PlayerVisibility = PlayerVisibilityState.Visible;
+        }
+
+        ApplyDockedLyricsSidebarState(message.Mode);
+        _ = _lyricsViewModel.LoadForMediaAsync(_dockedLyricsMedia, TimeSpan.FromMilliseconds(_seekBar?.ViewModel.Time ?? 0));
+    }
+
     private void RestoreDockedSidebarIfNeeded()
     {
         if (_isDockedSidebarOpen &&
@@ -152,10 +194,26 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
         }
     }
 
+    private void RestoreDockedLyricsSidebarIfNeeded()
+    {
+        if (_isLyricsSidebarOpen &&
+            ViewModel.Media != null &&
+            ViewModel.PlayerVisibility == PlayerVisibilityState.Visible &&
+            ViewModel.ViewMode != WindowViewMode.Compact)
+        {
+            ApplyDockedLyricsSidebarState(_lyricsDockMode);
+        }
+    }
+
     private void ApplyDockedSidebarState(PropertiesDockMode mode)
     {
         if (mode == PropertiesDockMode.Left)
         {
+            if (_isLyricsSidebarOpen && LeftLyricsSidebar.Visibility == Visibility.Visible)
+            {
+                CloseDockedLyrics_Click(this, new RoutedEventArgs());
+            }
+
             RightPropertiesSidebar.Visibility = Visibility.Collapsed;
             RightPropertiesView.Media = null;
             LeftPropertiesView.Media = null;
@@ -164,11 +222,40 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
         }
         else if (mode == PropertiesDockMode.Right)
         {
+            if (_isLyricsSidebarOpen && RightLyricsSidebar.Visibility == Visibility.Visible)
+            {
+                CloseDockedLyrics_Click(this, new RoutedEventArgs());
+            }
+
             LeftPropertiesSidebar.Visibility = Visibility.Collapsed;
             LeftPropertiesView.Media = null;
             RightPropertiesView.Media = null;
             RightPropertiesView.Media = _dockedPropertiesMedia;
             RightPropertiesSidebar.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void ApplyDockedLyricsSidebarState(PropertiesDockMode mode)
+    {
+        if (mode == PropertiesDockMode.Left)
+        {
+            if (_isDockedSidebarOpen && LeftPropertiesSidebar.Visibility == Visibility.Visible)
+            {
+                CloseDockedProperties_Click(this, new RoutedEventArgs());
+            }
+
+            RightLyricsSidebar.Visibility = Visibility.Collapsed;
+            LeftLyricsSidebar.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            if (_isDockedSidebarOpen && RightPropertiesSidebar.Visibility == Visibility.Visible)
+            {
+                CloseDockedProperties_Click(this, new RoutedEventArgs());
+            }
+
+            LeftLyricsSidebar.Visibility = Visibility.Collapsed;
+            RightLyricsSidebar.Visibility = Visibility.Visible;
         }
     }
 
@@ -201,6 +288,14 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
         {
             _isRefreshingDockedProperties = false;
         }
+    }
+
+    private void RefreshDockedLyricsMedia(MediaViewModel? media)
+    {
+        if (!_isLyricsSidebarOpen || ReferenceEquals(_dockedLyricsMedia, media)) return;
+
+        _dockedLyricsMedia = media;
+        _ = _lyricsViewModel.LoadForMediaAsync(media, TimeSpan.FromMilliseconds(_seekBar?.ViewModel.Time ?? 0));
     }
 
     private void DockPropertiesLeft_Click(object sender, RoutedEventArgs e)
@@ -241,6 +336,35 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
         RightPropertiesView.Media = null;
     }
 
+    private void AlignLyricsLeft_Click(object sender, RoutedEventArgs e) =>
+        _lyricsViewModel.LyricTextAlignment = TextAlignment.Left;
+
+    private void AlignLyricsCenter_Click(object sender, RoutedEventArgs e) =>
+        _lyricsViewModel.LyricTextAlignment = TextAlignment.Center;
+
+    private void AlignLyricsRight_Click(object sender, RoutedEventArgs e) =>
+        _lyricsViewModel.LyricTextAlignment = TextAlignment.Right;
+
+    private void DockLyricsLeft_Click(object sender, RoutedEventArgs e)
+    {
+        _lyricsDockMode = PropertiesDockMode.Left;
+        ApplyDockedLyricsSidebarState(PropertiesDockMode.Left);
+    }
+
+    private void DockLyricsRight_Click(object sender, RoutedEventArgs e)
+    {
+        _lyricsDockMode = PropertiesDockMode.Right;
+        ApplyDockedLyricsSidebarState(PropertiesDockMode.Right);
+    }
+
+    private void CloseDockedLyrics_Click(object sender, RoutedEventArgs e)
+    {
+        _isLyricsSidebarOpen = false;
+        _dockedLyricsMedia = null;
+        LeftLyricsSidebar.Visibility = Visibility.Collapsed;
+        RightLyricsSidebar.Visibility = Visibility.Collapsed;
+    }
+
     private void LeftSidebarSplitter_DragDelta(object sender, DragDeltaEventArgs e)
     {
         double newWidth = LeftPropertiesSidebar.Width + e.HorizontalChange;
@@ -253,16 +377,29 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
         RightPropertiesSidebar.Width = Math.Max(RightPropertiesSidebar.MinWidth, Math.Min(RightPropertiesSidebar.MaxWidth, newWidth));
     }
 
+    private void LeftLyricsSidebarSplitter_DragDelta(object sender, DragDeltaEventArgs e)
+    {
+        double newWidth = LeftLyricsSidebar.Width + e.HorizontalChange;
+        LeftLyricsSidebar.Width = Math.Max(LeftLyricsSidebar.MinWidth, Math.Min(LeftLyricsSidebar.MaxWidth, newWidth));
+    }
+
+    private void RightLyricsSidebarSplitter_DragDelta(object sender, DragDeltaEventArgs e)
+    {
+        double newWidth = RightLyricsSidebar.Width - e.HorizontalChange;
+        RightLyricsSidebar.Width = Math.Max(RightLyricsSidebar.MinWidth, Math.Min(RightLyricsSidebar.MaxWidth, newWidth));
+    }
+
     private void SidebarSplitter_PointerEntered(object sender, PointerRoutedEventArgs e) =>
-        Window.Current.CoreWindow.PointerCursor = new CoreCursor(CoreCursorType.SizeWestEast, 0);
+            Window.Current.CoreWindow.PointerCursor = new CoreCursor(CoreCursorType.SizeWestEast, 0);
 
     private void SidebarSplitter_PointerExited(object sender, PointerRoutedEventArgs e)
     {
-        if (!e.Pointer.IsInContact)
-        {
-            Window.Current.CoreWindow.PointerCursor = new CoreCursor(CoreCursorType.Arrow, 0);
-        }
+        if (sender is Thumb { IsDragging: true }) return;
+        Window.Current.CoreWindow.PointerCursor = new CoreCursor(CoreCursorType.Arrow, 0);
     }
+
+    private void SidebarSplitter_DragCompleted(object sender, DragCompletedEventArgs e) =>
+        Window.Current.CoreWindow.PointerCursor = new CoreCursor(CoreCursorType.Arrow, 0);
 
     private void UpdateTrackedMedia()
     {
@@ -380,11 +517,36 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
     {
         SeekBar? seekBar = PlayerControls.FindDescendant<SeekBar>();
         Guard.IsNotNull(seekBar, nameof(seekBar));
+        _seekBar = seekBar;
+        _seekBar.ViewModel.PropertyChanged += SeekBarViewModel_PropertyChanged;
         seekBar.AddHandler(PointerPressedEvent, (PointerEventHandler)SeekBarPointerPressedOrEnteredEventHandler, true);
         seekBar.AddHandler(PointerReleasedEvent, (PointerEventHandler)SeekBarPointerReleasedEventHandler, true);
         seekBar.AddHandler(PointerCanceledEvent, (PointerEventHandler)SeekBarPointerReleasedEventHandler, true);
         seekBar.AddHandler(PointerEnteredEvent, (PointerEventHandler)SeekBarPointerPressedOrEnteredEventHandler, false);
         seekBar.AddHandler(PointerExitedEvent, (PointerEventHandler)SeekBarPointerExitedEventHandler, false);
+    }
+
+    private void SeekBarViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_isLyricsSidebarOpen && _seekBar != null && e.PropertyName == nameof(SeekBarViewModel.Time))
+        {
+            _lyricsViewModel.UpdatePlaybackPosition(TimeSpan.FromMilliseconds(_seekBar.ViewModel.Time));
+        }
+    }
+
+    private void LyricsViewModel_SeekRequested(object? sender, TimeSpan target)
+    {
+        if (_seekBar == null) return;
+
+        var cue = new ChapterCue
+        {
+            StartTime = target
+        };
+
+        if (_seekBar.ViewModel.SeekToChapterCommand.CanExecute(cue))
+        {
+            _seekBar.ViewModel.SeekToChapterCommand.Execute(cue);
+        }
     }
 
     private void SeekBarPointerPressedOrEnteredEventHandler(object s, PointerRoutedEventArgs e)
@@ -422,9 +584,11 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
             case nameof(PlayerPageViewModel.Media):
                 UpdateTrackedMedia();
                 RefreshDockedPropertiesMedia(ViewModel.Media);
+                RefreshDockedLyricsMedia(ViewModel.Media);
                 break;
             case nameof(PlayerPageViewModel.IsOpening) when !ViewModel.IsOpening:
                 RefreshDockedPropertiesMedia(ViewModel.Media);
+                RefreshDockedLyricsMedia(ViewModel.Media);
                 break;
             case nameof(PlayerPageViewModel.ControlsHidden):
                 if (ViewModel.ControlsHidden && _isPointerOverPropertiesSidebar)
@@ -447,17 +611,21 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
                     case WindowViewMode.Default:
                         VisualStateManager.GoToState(this, "Normal", true);
                         RestoreDockedSidebarIfNeeded();
+                        RestoreDockedLyricsSidebarIfNeeded();
                         break;
                     case WindowViewMode.Compact:
                         ViewModel.PlayerVisibility = PlayerVisibilityState.Visible;
                         VisualStateManager.GoToState(this, "CompactOverlay", true);
                         LeftPropertiesSidebar.Visibility = Visibility.Collapsed;
                         RightPropertiesSidebar.Visibility = Visibility.Collapsed;
+                        LeftLyricsSidebar.Visibility = Visibility.Collapsed;
+                        RightLyricsSidebar.Visibility = Visibility.Collapsed;
                         break;
                     case WindowViewMode.FullScreen:
                         ViewModel.PlayerVisibility = PlayerVisibilityState.Visible;
                         VisualStateManager.GoToState(this, "Fullscreen", true);
                         RestoreDockedSidebarIfNeeded();
+                        RestoreDockedLyricsSidebarIfNeeded();
                         break;
                     default:
                         throw new ArgumentOutOfRangeException();
@@ -478,16 +646,21 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
                         VisualStateManager.GoToState(this, "Normal", true);
                         PlayerTitleBar.RefreshDragRegion();
                         RestoreDockedSidebarIfNeeded();
+                        RestoreDockedLyricsSidebarIfNeeded();
                         break;
                     case PlayerVisibilityState.Minimal:
                         VisualStateManager.GoToState(this, "MiniPlayer", true);
                         LeftPropertiesSidebar.Visibility = Visibility.Collapsed;
                         RightPropertiesSidebar.Visibility = Visibility.Collapsed;
+                        LeftLyricsSidebar.Visibility = Visibility.Collapsed;
+                        RightLyricsSidebar.Visibility = Visibility.Collapsed;
                         break;
                     case PlayerVisibilityState.Hidden:
                         VisualStateManager.GoToState(this, "Hidden", true);
                         LeftPropertiesSidebar.Visibility = Visibility.Collapsed;
                         RightPropertiesSidebar.Visibility = Visibility.Collapsed;
+                        LeftLyricsSidebar.Visibility = Visibility.Collapsed;
+                        RightLyricsSidebar.Visibility = Visibility.Collapsed;
                         break;
                     default:
                         throw new ArgumentOutOfRangeException();
@@ -832,4 +1005,126 @@ public sealed partial class PlayerPage : Page, IRecipient<PropertiesDockMessage>
                 or PlaybackCommandKind.Next or PlaybackCommandKind.Previous
                 or PlaybackCommandKind.RateUp or PlaybackCommandKind.RateDown);
     }
+
+    private static unsafe List<string> GetSystemFontFamilies()
+    {
+        var result = new List<string>();
+        Guid factoryIid = new("b859ee5a-d838-4b5b-a2e8-1adc7d93db48");
+        IntPtr factoryPtr = IntPtr.Zero;
+
+        if (DWriteNativeMethods.DWriteCreateFactory(0, &factoryIid, &factoryPtr) != 0 || factoryPtr == IntPtr.Zero)
+            return result;
+
+        try
+        {
+            // IDWriteFactory::GetSystemFontCollection is vtable slot 3
+            void** factoryVtbl = *(void***)factoryPtr;
+            var getSystemFontCollection = (delegate* unmanaged[Stdcall]<IntPtr, IntPtr*, int, int>)factoryVtbl[3];
+
+            IntPtr collectionPtr = IntPtr.Zero;
+            if (getSystemFontCollection(factoryPtr, &collectionPtr, 0) != 0 || collectionPtr == IntPtr.Zero)
+                return result;
+
+            try
+            {
+                // IDWriteFontCollection: GetFontFamilyCount = slot 3, GetFontFamily = slot 4
+                void** collectionVtbl = *(void***)collectionPtr;
+                var getFontFamilyCount = (delegate* unmanaged[Stdcall]<IntPtr, uint>)collectionVtbl[3];
+                var getFontFamily = (delegate* unmanaged[Stdcall]<IntPtr, uint, IntPtr*, int>)collectionVtbl[4];
+
+                uint count = getFontFamilyCount(collectionPtr);
+                string locale = CultureInfo.CurrentCulture.Name;
+
+                for (uint i = 0; i < count; i++)
+                {
+                    IntPtr familyPtr = IntPtr.Zero;
+                    if (getFontFamily(collectionPtr, i, &familyPtr) != 0 || familyPtr == IntPtr.Zero)
+                        continue;
+
+                    try
+                    {
+                        // IDWriteFontFamily::GetFamilyNames is vtable slot 6
+                        void** familyVtbl = *(void***)familyPtr;
+                        var getFamilyNames = (delegate* unmanaged[Stdcall]<IntPtr, IntPtr*, int>)familyVtbl[6];
+
+                        IntPtr namesPtr = IntPtr.Zero;
+                        if (getFamilyNames(familyPtr, &namesPtr) != 0 || namesPtr == IntPtr.Zero)
+                            continue;
+
+                        try
+                        {
+                            // IDWriteLocalizedStrings: GetCount = 3, FindLocaleName = 4, GetStringLength = 7, GetString = 8
+                            void** namesVtbl = *(void***)namesPtr;
+                            var getCount = (delegate* unmanaged[Stdcall]<IntPtr, uint>)namesVtbl[3];
+                            var findLocaleName = (delegate* unmanaged[Stdcall]<IntPtr, char*, uint*, int*, int>)namesVtbl[4];
+                            var getStringLength = (delegate* unmanaged[Stdcall]<IntPtr, uint, uint*, int>)namesVtbl[7];
+                            var getString = (delegate* unmanaged[Stdcall]<IntPtr, uint, char*, uint, int>)namesVtbl[8];
+
+                            if (getCount(namesPtr) == 0)
+                                continue;
+
+                            uint idx = 0;
+                            int exists = 0;
+
+                            fixed (char* localePtr = locale)
+                            {
+                                findLocaleName(namesPtr, localePtr, &idx, &exists);
+                            }
+
+                            if (exists == 0)
+                            {
+                                fixed (char* enUsPtr = "en-us")
+                                {
+                                    findLocaleName(namesPtr, enUsPtr, &idx, &exists);
+                                }
+
+                                if (exists == 0)
+                                    idx = 0;
+                            }
+
+                            uint len = 0;
+                            if (getStringLength(namesPtr, idx, &len) == 0)
+                            {
+                                char[] buffer = new char[len + 1];
+                                fixed (char* bufPtr = buffer)
+                                {
+                                    if (getString(namesPtr, idx, bufPtr, len + 1) == 0)
+                                    {
+                                        result.Add(new string(bufPtr, 0, (int)len));
+                                    }
+                                }
+                            }
+                        }
+                        finally
+                        {
+                            Marshal.Release(namesPtr);
+                        }
+                    }
+                    finally
+                    {
+                        Marshal.Release(familyPtr);
+                    }
+                }
+            }
+            finally
+            {
+                Marshal.Release(collectionPtr);
+            }
+        }
+        finally
+        {
+            Marshal.Release(factoryPtr);
+        }
+
+        return result;
+    }
+}
+
+internal static unsafe partial class DWriteNativeMethods
+{
+    [LibraryImport("dwrite.dll")]
+    internal static partial int DWriteCreateFactory(
+        int factoryType,
+        Guid* iid,
+        IntPtr* factory);
 }

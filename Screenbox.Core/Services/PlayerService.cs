@@ -44,6 +44,7 @@ public sealed partial class PlayerService : IPlayerService
     private readonly Dictionary<string, int> _tokenReferences = new();
     private readonly PlayerSettingsContext _playerSettings;
     private SubtitleAppearanceSnapshot? _activeSubtitleSnapshot;
+    private VlcMediaPlayer? _currentPlayer;
 
     public PlayerService(
         IVlcDialogService vlcDialogService,
@@ -81,7 +82,8 @@ public sealed partial class PlayerService : IPlayerService
     {
         _activeSubtitleSnapshot = GetCurrentSubtitleSnapshot();
         LibVLC lib = InitializeLibVlc(swapChainOptions);
-        return new VlcMediaPlayer(lib, _playerSettings);
+        _currentPlayer = new VlcMediaPlayer(lib, _playerSettings);
+        return _currentPlayer;
     }
 
     public bool AreSubtitleSettingsDirty()
@@ -94,13 +96,9 @@ public sealed partial class PlayerService : IPlayerService
         if (player is not VlcMediaPlayer vlcMediaPlayer)
             throw new NotSupportedException("Only VlcMediaPlayer is supported");
 
-        var mergedOptions = new List<string>(options.Length + 21);
+        var mergedOptions = new List<string>(options.Length + 20);
         mergedOptions.AddRange(options);
         mergedOptions.AddRange(GetSubtitleOptions(perMedia: true));
-        if (_playerSettings.IsAudioOnly)
-        {
-            mergedOptions.Add(":no-video");
-        }
 
         Media media = CreateMedia(vlcMediaPlayer, source, mergedOptions.ToArray());
         return new VlcPlaybackItem(source, media, DisposeMedia, _mediaSourceFactory);
@@ -288,11 +286,7 @@ public sealed partial class PlayerService : IPlayerService
     {
         List<string> options = new(swapChainOptions.Length + 20)
         {
-#if DEBUG
-            "--verbose=3",
-#else
-            "--verbose=0",
-#endif
+            "--verbose=2",
             "--aout=winstore",
             "--no-osd"
         };
@@ -310,6 +304,7 @@ public sealed partial class PlayerService : IPlayerService
 
     private void OnLibVlcLog(object? sender, LogEventArgs e)
     {
+        _currentPlayer?.OnVlcLogMessage(e.Message);
         LogVlcMessage(_vlcLogger, e.Module ?? "", e.Level, e.Message);
     }
 

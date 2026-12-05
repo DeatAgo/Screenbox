@@ -186,7 +186,165 @@
                     Width="6"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Stretch"
+                    DragCompleted="SidebarSplitter_DragCompleted"
                     DragDelta="LeftSidebarSplitter_DragDelta"
+                    Opacity="0"
+                    PointerEntered="SidebarSplitter_PointerEntered"
+                    PointerExited="SidebarSplitter_PointerExited" />
+            </Grid>
+        </Border>
+
+        <!--  Left Docked Lyrics Sidebar  -->
+        <Border
+            x:Name="LeftLyricsSidebar"
+            Grid.Column="0"
+            Width="360"
+            MinWidth="280"
+            MaxWidth="640"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+            BorderThickness="0,0,1,0"
+            PointerEntered="PropertiesSidebar_PointerEntered"
+            PointerExited="PropertiesSidebar_PointerExited"
+            PointerMoved="PropertiesSidebar_PointerMoved"
+            Visibility="Collapsed">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid
+                    Grid.Row="0"
+                    Padding="16,12,8,12"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="Lyrics" />
+
+                    <StackPanel
+                        Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="2">
+                        <Button
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTipService.ToolTip="Font &amp; text size">
+                            <FontIcon FontSize="12" Glyph="&#xE8D2;" />
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <StackPanel Width="240" Spacing="10">
+                                        <Grid>
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                Text="Text size" />
+                                            <TextBlock
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Text="{x:Bind _lyricsViewModel.LyricFontSize, Mode=OneWay}" />
+                                        </Grid>
+                                        <Slider
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="36"
+                                            Minimum="14"
+                                            StepFrequency="1"
+                                            Value="{x:Bind _lyricsViewModel.LyricFontSize, Mode=TwoWay}" />
+
+                                        <TextBlock
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            Text="Font" />
+                                        <TextBox
+                                            PlaceholderText="Search fonts..."
+                                            Text="{x:Bind _lyricsViewModel.FontSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ListView
+                                            Height="180"
+                                            ItemsSource="{x:Bind _lyricsViewModel.FilteredFonts}"
+                                            SelectedItem="{x:Bind _lyricsViewModel.SelectedFontFamily, Mode=TwoWay}"
+                                            SelectionMode="Single">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate x:DataType="x:String">
+                                                    <TextBlock
+                                                        Text="{x:Bind}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTipService.ToolTip="Text alignment">
+                            <FontIcon FontSize="12" Glyph="&#xE8E4;" />
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuFlyoutItem
+                                        Click="AlignLyricsLeft_Click"
+                                        Icon="{ui:FontIcon Glyph=&#xE8E4;}"
+                                        Text="Align left" />
+                                    <MenuFlyoutItem
+                                        Click="AlignLyricsCenter_Click"
+                                        Icon="{ui:FontIcon Glyph=&#xE8E3;}"
+                                        Text="Align center" />
+                                    <MenuFlyoutItem
+                                        Click="AlignLyricsRight_Click"
+                                        Icon="{ui:FontIcon Glyph=&#xE8E2;}"
+                                        Text="Align right" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="DockLyricsRight_Click"
+                            ToolTipService.ToolTip="Dock to right">
+                            <FontIcon FontSize="12" Glyph="&#xE90D;" />
+                        </Button>
+                        <Button
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="CloseDockedLyrics_Click"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.Close}">
+                            <FontIcon FontSize="12" Glyph="&#xE8BB;" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" Padding="12,8,12,8">
+                    <controls:LyricsPanel x:Name="LeftLyricsView" />
+                </Grid>
+
+                <primitives:Thumb
+                    Grid.RowSpan="2"
+                    Width="6"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Stretch"
+                    DragCompleted="SidebarSplitter_DragCompleted"
+                    DragDelta="LeftLyricsSidebarSplitter_DragDelta"
                     Opacity="0"
                     PointerEntered="SidebarSplitter_PointerEntered"
                     PointerExited="SidebarSplitter_PointerExited" />
@@ -817,7 +975,166 @@
                     Width="6"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Stretch"
+                    DragCompleted="SidebarSplitter_DragCompleted"
                     DragDelta="RightSidebarSplitter_DragDelta"
+                    Opacity="0"
+                    PointerEntered="SidebarSplitter_PointerEntered"
+                    PointerExited="SidebarSplitter_PointerExited" />
+            </Grid>
+        </Border>
+
+        <!--  Right Docked Lyrics Sidebar  -->
+        <Border
+            x:Name="RightLyricsSidebar"
+            Grid.Column="2"
+            Width="360"
+            MinWidth="280"
+            MaxWidth="640"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+            BorderThickness="1,0,0,0"
+            PointerEntered="PropertiesSidebar_PointerEntered"
+            PointerExited="PropertiesSidebar_PointerExited"
+            PointerMoved="PropertiesSidebar_PointerMoved"
+            Visibility="Collapsed">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid
+                    x:Name="RightLyricsHeaderGrid"
+                    Grid.Row="0"
+                    Padding="16,44,8,12"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="Lyrics" />
+
+                    <StackPanel
+                        Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="2">
+                        <Button
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTipService.ToolTip="Font &amp; text size">
+                            <FontIcon FontSize="12" Glyph="&#xE8D2;" />
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <StackPanel Width="240" Spacing="10">
+                                        <Grid>
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                Text="Text size" />
+                                            <TextBlock
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Text="{x:Bind _lyricsViewModel.LyricFontSize, Mode=OneWay}" />
+                                        </Grid>
+                                        <Slider
+                                            IsThumbToolTipEnabled="False"
+                                            Maximum="36"
+                                            Minimum="14"
+                                            StepFrequency="1"
+                                            Value="{x:Bind _lyricsViewModel.LyricFontSize, Mode=TwoWay}" />
+
+                                        <TextBlock
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            Text="Font" />
+                                        <TextBox
+                                            PlaceholderText="Search fonts..."
+                                            Text="{x:Bind _lyricsViewModel.FontSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ListView
+                                            Height="180"
+                                            ItemsSource="{x:Bind _lyricsViewModel.FilteredFonts}"
+                                            SelectedItem="{x:Bind _lyricsViewModel.SelectedFontFamily, Mode=TwoWay}"
+                                            SelectionMode="Single">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate x:DataType="x:String">
+                                                    <TextBlock
+                                                        Text="{x:Bind}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTipService.ToolTip="Text alignment">
+                            <FontIcon FontSize="12" Glyph="&#xE8E4;" />
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuFlyoutItem
+                                        Click="AlignLyricsLeft_Click"
+                                        Icon="{ui:FontIcon Glyph=&#xE8E4;}"
+                                        Text="Align left" />
+                                    <MenuFlyoutItem
+                                        Click="AlignLyricsCenter_Click"
+                                        Icon="{ui:FontIcon Glyph=&#xE8E3;}"
+                                        Text="Align center" />
+                                    <MenuFlyoutItem
+                                        Click="AlignLyricsRight_Click"
+                                        Icon="{ui:FontIcon Glyph=&#xE8E2;}"
+                                        Text="Align right" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="DockLyricsLeft_Click"
+                            ToolTipService.ToolTip="Dock to left">
+                            <FontIcon FontSize="12" Glyph="&#xE90C;" />
+                        </Button>
+                        <Button
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="CloseDockedLyrics_Click"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.Close}">
+                            <FontIcon FontSize="12" Glyph="&#xE8BB;" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" Padding="12,8,12,8">
+                    <controls:LyricsPanel x:Name="RightLyricsView" />
+                </Grid>
+
+                <primitives:Thumb
+                    Grid.RowSpan="2"
+                    Width="6"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Stretch"
+                    DragCompleted="SidebarSplitter_DragCompleted"
+                    DragDelta="RightLyricsSidebarSplitter_DragDelta"
                     Opacity="0"
                     PointerEntered="SidebarSplitter_PointerEntered"
                     PointerExited="SidebarSplitter_PointerExited" />
@@ -1012,6 +1329,7 @@
                         <Setter Target="StatusBadgeBorderIcon.FontSize" Value="32" />
                         <Setter Target="PlayerControls.Padding" Value="20" />
                         <Setter Target="RightPropertiesHeaderGrid.Padding" Value="16,12,8,12" />
+                        <Setter Target="RightLyricsHeaderGrid.Padding" Value="16,12,8,12" />
                     </VisualState.Setters>
                     <Storyboard>
                         <RepositionThemeAnimation
@@ -1055,6 +1373,7 @@
                         <Setter Target="NotificationView.Margin" Value="4" />
                         <Setter Target="PlayerControls.Padding" Value="0,4,0,0" />
                         <Setter Target="RightPropertiesHeaderGrid.Padding" Value="16,12,8,12" />
+                        <Setter Target="RightLyricsHeaderGrid.Padding" Value="16,12,8,12" />
                     </VisualState.Setters>
                     <Storyboard>
                         <RepositionThemeAnimation FromHorizontalOffset="-96" TargetName="PlayerTitleBar" />

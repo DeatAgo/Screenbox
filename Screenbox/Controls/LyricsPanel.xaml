@@ -1,0 +1,76 @@
+<UserControl
+    x:Class="Screenbox.Controls.LyricsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Screenbox.Controls"
+    xmlns:models="using:Screenbox.Core.Models">
+
+    <UserControl.Resources>
+        <local:ActiveLyricOpacityConverter x:Key="ActiveLyricOpacityConverter" />
+        <local:ActiveLyricForegroundConverter x:Key="ActiveLyricForegroundConverter" />
+    </UserControl.Resources>
+
+    <Grid>
+        <!--  Loading Ring  -->
+        <ProgressRing
+            Width="28"
+            Height="28"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+        <!--  Empty State  -->
+        <StackPanel
+            x:Name="EmptyStatePanel"
+            Padding="24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="10"
+            Visibility="Collapsed">
+            <FontIcon
+                FontSize="32"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Glyph="&#xE8D6;" />
+            <TextBlock
+                FontSize="15"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!--  Apple Music / Mobile-Style Lyrics List  -->
+        <ListView
+            x:Name="LyricsListView"
+            Padding="4,24,4,48"
+            IsItemClickEnabled="{x:Bind ViewModel.HasTimestamps, Mode=OneWay}"
+            ItemClick="LyricsListView_ItemClick"
+            ItemsSource="{x:Bind ViewModel.Lines}"
+            SelectionMode="None"
+            Visibility="{x:Bind ViewModel.HasLyrics, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="14,12" />
+                    <Setter Property="Margin" Value="0,2" />
+                    <Setter Property="CornerRadius" Value="10" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:LyricLine">
+                    <TextBlock
+                        FontFamily="{x:Bind LyricFontFamily, Mode=OneWay}"
+                        FontSize="{x:Bind LyricFontSize, Mode=OneWay}"
+                        FontWeight="Bold"
+                        Foreground="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource ActiveLyricForegroundConverter}}"
+                        LineHeight="{x:Bind LyricLineHeight, Mode=OneWay}"
+                        Opacity="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource ActiveLyricOpacityConverter}}"
+                        Text="{x:Bind Text}"
+                        TextAlignment="{x:Bind Alignment, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

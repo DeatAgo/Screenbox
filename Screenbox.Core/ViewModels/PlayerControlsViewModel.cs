@@ -456,27 +456,11 @@ public sealed partial class PlayerControlsViewModel : ObservableRecipient,
     partial void OnIsAudioOnlyChanged(bool value)
     {
         _playerSettings.IsAudioOnly = value;
-
-        // Clear buffered items so upcoming queue items are created with or without :no-video.
-        foreach (var buffered in _bufferManager.BufferedItems)
-        {
-            if (buffered != PlayQueue.CurrentItem)
-            {
-                _bufferManager.CleanPlaybackItem(buffered);
-            }
-        }
-
-        if (!value && MediaPlayer?.PlaybackItem is { VideoTracks.Count: 0 } && PlayQueue.CurrentItem is not null)
-        {
-            // Current item was opened with :no-video; reload it at the current position to restore video tracks.
-            ResetMediaPlayback();
-        }
-        else
-        {
-            ApplyAudioOnlyTrackState(value);
-        }
+        ApplyAudioOnlyTrackState(value);
 
         HasVideo = !value && MediaPlayer?.NaturalVideoHeight > 0;
+        OnPropertyChanged(nameof(CanToggleAudioOnly));
+        ToggleAudioOnlyCommand.NotifyCanExecuteChanged();
         Messenger.Send(new AudioOnlyModeChangedMessage(value));
         Messenger.Send(new PlayerOsdUpdateMessage(default, value: value ? "Audio only: On" : "Audio only: Off").ShowMessage());
     }

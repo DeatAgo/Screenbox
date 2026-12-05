@@ -1,7 +1,11 @@
 using System.Linq;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Xaml.Controls;
+using Screenbox.Core.Enums;
+using Screenbox.Core.Messages;
 using Screenbox.Core.ViewModels;
+using Screenbox.Dialogs;
 using Screenbox.Helpers;
 using Screenbox.UI;
 using Windows.System;
@@ -61,6 +65,14 @@ public sealed partial class PlayerControls : UserControl
     public void FocusFirstButton(FocusState value = FocusState.Programmatic)
     {
         PlayPauseButton.Focus(value);
+    }
+
+    private void ShowLyricsMenuItem_OnClick(object sender, RoutedEventArgs e)
+    {
+        PropertiesDockMode mode = PropertiesDialog.PreferredDockMode == PropertiesDockMode.Left
+            ? PropertiesDockMode.Left
+            : PropertiesDockMode.Right;
+        WeakReferenceMessenger.Default.Send(new LyricsDockMessage(mode, ViewModel.PlayQueue.CurrentItem, IsOpen: true));
     }
 
     private void CastMenuFlyoutItem_OnClick(object sender, RoutedEventArgs e)

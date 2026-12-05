@@ -110,6 +110,11 @@
                         <KeyboardAccelerator Key="I" Modifiers="Control" />
                     </MenuFlyoutItem.KeyboardAccelerators>
                 </MenuFlyoutItem>
+                <MenuFlyoutItem
+                    Click="ShowLyricsMenuItem_OnClick"
+                    Icon="{ui:FontIcon Glyph=&#xE8D6;}"
+                    IsEnabled="{x:Bind ViewModel.HasActiveItem, Mode=OneWay}"
+                    Text="Show lyrics" />
                 <MenuFlyoutSubItem
                     x:Name="PlaybackSpeedSubMenu"
                     AccessKey="{x:Bind strings:KeyboardResources.MenuItemSpeedKey}"

@@ -217,16 +217,11 @@ public sealed partial class MediaViewModel : ObservableRecipient
             if (Source is IFileMediaSource fileSource && await fileSource.GetStorageFileAsync() is { } file)
             {
                 var source = await GetThumbnailSourceAsync(file);
-                if (source is null && MediaType == MediaPlaybackType.Video)
+                if (source is null)
                 {
-                    // LibVLC may briefly hold the file handle while starting playback in fullscreen; retry twice.
-                    await Task.Delay(300);
+                    // LibVLC may briefly hold the file handle while starting playback; retry once.
+                    await Task.Delay(250);
                     source = await GetThumbnailSourceAsync(file);
-                    if (source is null)
-                    {
-                        await Task.Delay(600);
-                        source = await GetThumbnailSourceAsync(file);
-                    }
                 }
 
                 if (source is not null)

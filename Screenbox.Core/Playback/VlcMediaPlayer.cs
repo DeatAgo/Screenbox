@@ -231,6 +231,9 @@ public sealed partial class VlcMediaPlayer : IMediaPlayer
         {
             if (ReferenceEquals(_playbackItem, value)) return;
             IPlaybackItem? oldValue = _playbackItem;
+            NaturalVideoWidth = 0;
+            NaturalVideoHeight = 0;
+
             if (value == null)
             {
                 VlcPlayer.Stop();
@@ -298,6 +301,37 @@ public sealed partial class VlcMediaPlayer : IMediaPlayer
     private TimeSpan _position;
     private MediaPlaybackState _playbackState;
     private VlcPlaybackItem? _playbackItem;
+    private int _eofWaitingFifoCount;
+    private bool _eofReachedLogged;
+
+    internal void OnVlcLogMessage(string? message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+
+        if (message.Contains("EOF reached", StringComparison.Ordinal))
+        {
+            _eofReachedLogged = true;
+            _eofWaitingFifoCount = 0;
+            return;
+        }
+
+        if (_eofReachedLogged && message.Contains("waiting decoder fifos to empty", StringComparison.Ordinal))
+        {
+            if (_playerSettings?.IsAudioOnly == true && ++_eofWaitingFifoCount == 8)
+            {
+                _eofReachedLogged = false;
+                _ = Task.Run(() => MediaEnded?.Invoke(this, EventArgs.Empty));
+            }
+            return;
+        }
+
+        if (!message.Contains("no vout found", StringComparison.Ordinal) &&
+            !message.Contains("can't get output subpicture", StringComparison.Ordinal))
+        {
+            _eofReachedLogged = false;
+            _eofWaitingFifoCount = 0;
+        }
+    }
 
     public VlcMediaPlayer(LibVLC libVlc, PlayerSettingsContext? playerSettings = null)
     {
@@ -430,6 +464,11 @@ public sealed partial class VlcMediaPlayer : IMediaPlayer
             NaturalVideoHeight = py;
             NaturalVideoSizeChanged?.Invoke(this, EventArgs.Empty);
         }
+
+        if (_playerSettings?.IsAudioOnly == true && _playbackItem is { VideoTracks.Count: > 0 })
+        {
+            _playbackItem.VideoTracks.SelectedIndex = -1;
+        }
     }
 
     private void ApplyPreferredSubtitleTrack()
@@ -511,6 +550,8 @@ public sealed partial class VlcMediaPlayer : IMediaPlayer
 
     private void VlcPlayer_Opening(object? sender, EventArgs e)
     {
+        _eofReachedLogged = false;
+        _eofWaitingFifoCount = 0;
         MediaOpened?.Invoke(this, EventArgs.Empty);
         NaturalDuration = TimeSpan.Zero;
         PlaybackState = MediaPlaybackState.Opening;
@@ -568,7 +609,21 @@ public sealed partial class VlcMediaPlayer : IMediaPlayer
         {
             trackId = id;
         }
+
         VlcPlayer.SetVideoTrack(trackId);
+
+        if (_playbackItem != null)
+        {
+            if (trackId == -1)
+            {
+                VlcPlayer.SetSpu(-1);
+            }
+            else if (_playbackItem.SubtitleTracks.SelectedIndex >= 0 &&
+                     int.TryParse(_playbackItem.SubtitleTracks[_playbackItem.SubtitleTracks.SelectedIndex].Id, out int spu))
+            {
+                VlcPlayer.SetSpu(spu);
+            }
+        }
     }
 
     private void SubtitleTracksOnSelectedIndexChanged(ISingleSelectMediaTrackList sender, object? args)
